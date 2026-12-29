@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Standard pickup",
+    "fault": "normal",
+    "seed": 42,
+    "expect": "DELIVER"
+  },
+  {
+    "name": "Robot never docks",
+    "fault": "no_dock",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Completion already high before transfer",
+    "fault": "stuck_high",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Load moves without sensor confirmation",
+    "fault": "stuck_low",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Conveyor does not move",
+    "fault": "jam",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Station restart indicator",
+    "fault": "plc_restart",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Robot restart indicator",
+    "fault": "robot_restart",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Link lost during transfer",
+    "fault": "offline",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Link returns after physical transfer",
+    "fault": "transient_loss",
+    "seed": 42,
+    "expect": "DELIVER"
+  },
+  {
+    "name": "Acknowledgement belongs to another job",
+    "fault": "stale_ack",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Acknowledgement after timeout",
+    "fault": "late_ack",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Duplicate start request",
+    "fault": "duplicate",
+    "seed": 42,
+    "expect": "DELIVER"
+  },
+  {
+    "name": "Sensor high but no receipt",
+    "fault": "lost_receipt",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Cancel before start",
+    "fault": "cancel",
+    "seed": 42,
+    "expect": "CANCEL"
+  },
+  {
+    "name": "Rival requests occupied station",
+    "fault": "contested",
+    "seed": 42,
+    "expect": "DELIVER"
+  },
+  {
+    "name": "Unexpected load alarm",
+    "fault": "unexpected_load",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Station refuses job",
+    "fault": "refused",
+    "seed": 42,
+    "expect": "RECOVER"
+  },
+  {
+    "name": "Slow acknowledgement within deadline",
+    "fault": "delayed_ack",
+    "seed": 42,
+    "expect": "DELIVER"
+  },
+  {
+    "name": "Seeded signal dropouts",
+    "fault": "intermittent",
+    "seed": 42,
+    "expect": "DELIVER"
+  },
+  {
+    "name": "Robot loses dock during transfer",
+    "fault": "lost_dock",
+    "seed": 42,
+    "expect": "RECOVER"
+  }
+]

@@ -1,0 +1,5 @@
+[
+  {"name":"Receipt visible at 700 ms", "fault":"normal", "seed":7, "ack_tick":3, "move_ticks":4, "expect":"DELIVER"},
+  {"name":"Dropout hides final valid sample", "fault":"normal", "seed":7, "ack_tick":3, "move_ticks":4, "drops":[7], "expect":"RECOVER"},
+  {"name":"Receipt at deadline is too late", "fault":"normal", "seed":7, "ack_tick":3, "move_ticks":5, "expect":"RECOVER"}
+]

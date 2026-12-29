@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMR · Transfer lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172e40;background:#edf2f5;font:14px/1.45 "Segoe UI",sans-serif}
+header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#102b3c;color:white;padding:16px 4%}
+h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:-.4px}h2{font-size:16px;margin-bottom:10px}
+small,.label{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;font-weight:700;color:#577084}
+header small{color:#73e4cb}main{max-width:1480px;margin:auto;padding:20px 3%}
+.spacer{flex:1}section,aside,article{background:white;border:1px solid #dbe5eb;border-radius:12px;padding:16px;min-width:0}
+.grid{display:grid;grid-template-columns:255px minmax(0,1fr) 248px;gap:14px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+b{font-weight:650}article b{font-size:22px;display:block}button,select,input{border:1px solid #c8d6df;border-radius:6px;background:white;color:#17374d;padding:8px;font:inherit;min-width:0}
+button{cursor:pointer;font-weight:600}button:hover{background:#e2f5f1}button.primary{background:#00695b;color:white;border-color:#00695b}
+button:disabled{opacity:.5;cursor:default}label{display:block;font-size:12px;font-weight:600;color:#405969;margin:10px 0}
+label>*{display:block;width:100%;margin-top:4px}label input[type=checkbox]{display:inline;width:auto}
+.row label{flex:1;margin:0}input[type=range]{width:100%;accent-color:#047f70}nav{margin:12px 0}
+hr{border:0;border-top:1px solid #deeaee;margin:14px 0}
+#notice{padding:10px 12px;background:#e6f7f2;color:#09594c;border-left:4px solid #008976;margin:10px 0}
+#notice.bad{background:#fff1e5;color:#8e390e;border-color:#e17230}
+#map{width:100%;background:#102d3f;border-radius:9px;display:block;margin:12px 0}
+svg text{font-family:Consolas,monospace;fill:#bed7e4;font-size:12px}
+#registers div,#events div{display:flex;justify-content:space-between;border-top:1px solid #e6edf1;padding:5px 0;font-size:13px}
+code{font-family:Consolas,monospace;font-size:13px;color:#49667a}#registers b{color:#00695b}
+#signals{display:grid;grid-template-columns:85px repeat(11,1fr);font:12px/24px Consolas,monospace;gap:3px;overflow:auto}
+#signals span{text-align:center;min-width:20px;background:#f0f4f7}#signals .high{background:#b7eee0}
+#signals .active{outline:2px solid #067d74;outline-offset:-2px}#signals .alarm{background:#ffd6ad}
+details{margin:12px 0}summary{cursor:pointer;font-weight:600}#error{color:#b53229}#recovery{font-size:13px}
+@media(max-width:1050px){.grid{grid-template-columns:230px minmax(0,1fr)}#diag{grid-column:1/-1}}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{padding:10px}article b{font-size:17px}}
+</style>
+<header><svg width="34" height="30" viewBox="0 0 34 30"><path d="M2 26L14 4h7l11 22h-7L17 11 9 26Z" fill="#5be5bf"/><circle cx="17" cy="24" r="3" fill="white"/></svg><h1>AMR Integration Testbench</h1><div class="spacer"></div><small>● Synthetic station &nbsp; / &nbsp; Local only</small></header>
+<main><div id="error" role="alert"></div>
+<div class="stats"><article><small>Policy check</small><b id="verdict">—</b></article><article><small>Terminal action</small><b id="outcome">—</b></article><article><small>Decision time</small><b id="time">—</b></article><article><small>Session pass rate</small><b id="rate">—</b></article></div>
+<div class="grid"><aside><h2>Scenario editor</h2>
+<label>Station condition<select id="scenario"></select></label>
+<label>Controller<select id="bug"><option value="none">Reference policy</option><option value="blind_success">Ignore missing receipt</option><option value="repeat">Repeat command</option><option value="accept_stale">Trust stale ACK</option><option value="ignore_timeout">Ignore deadline</option></select></label>
+<label>Expected outcome<select id="expect"><option>DELIVER</option><option>RECOVER</option><option>CANCEL</option></select></label>
+<div class="row"><label>ACK tick<input id="ack" type="number" min="1" max="10"></label><label>Move ticks<input id="move" type="number" min="1" max="10" value="2"></label></div>
+<label>Mask signals at ticks 0–10<input id="drops" placeholder="e.g. 3,4,7"></label>
+<label>Random seed<input id="seed" type="number" min="0" max="4294967295" value="42"></label>
+<label><input id="tcp" type="checkbox" checked> Modbus TCP loopback</label>
+<button class="primary" id="run">Run scenario</button> <button id="save">Save case</button>
+<hr><h2>Recovery review</h2><p id="recovery"></p>
+<nav><button id="confirm">Confirm load</button><button id="retry">Reset & retry</button></nav>
+<small>Simulated operator only</small>
+</aside>
+<div><section><div class="row"><h2 id="title">Station 01</h2><div class="spacer"></div><small id="stamp"></small></div>
+<svg id="map" viewBox="0 0 660 265" role="img" aria-label="Overhead schematic of conveyor and docked robot">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#204254"/></pattern><pattern id="rollers" width="16" height="96" patternUnits="userSpaceOnUse"><rect width="12" height="96" rx="4" fill="#7794a5"/></pattern></defs>
+<rect width="660" height="265" fill="url(#grid)"/><text x="28" y="30">STATION 01 / OUTFEED</text><text x="480" y="30" id="link">LINK</text>
+<path d="M32 135H635" stroke="#5a7a8a" stroke-dasharray="12 8" stroke-width="2"/>
+<rect x="35" y="76" width="257" height="118" rx="6" fill="#1b4053" stroke="#95adbd" stroke-width="3"/>
+<rect x="42" y="87" width="242" height="96" fill="url(#rollers)"/>
+<path d="M300 67H455V203H300Z" fill="none" stroke="#e6b566" stroke-dasharray="7 6" stroke-width="2"/>
+<g id="robot"><rect x="314" y="78" width="130" height="114" rx="21" fill="#1cbaa1" stroke="#80f4d7" stroke-width="3"/>
+<rect x="328" y="87" width="100" height="96" rx="10" fill="#184757"/><path d="M352 100H405M352 170H405" stroke="#537785" stroke-width="6"/>
+<circle cx="436" cy="135" r="5" fill="#ffed95"/><text x="353" y="224">AMR 01</text></g>
+<g id="load"><rect x="-35" y="103" width="70" height="64" rx="6" fill="#ffc777" stroke="#ffdfaa" stroke-width="3"/><path d="M0 104V166" stroke="#d4984c" stroke-width="12"/><rect x="6" y="110" width="20" height="12" fill="white"/></g>
+<circle id="sensor" cx="283" cy="65" r="6"/><text x="38" y="224" id="state">READY</text><text x="477" y="243" id="owner">LOCK</text></svg>
+<div class="row"><button id="play" class="primary">Play</button><button id="reset">Reset</button><button id="step">+100 ms</button><select id="speed" aria-label="Playback speed"><option value="800">Slow</option><option value="400" selected>Medium</option><option value="100">Real time</option></select><div class="spacer"></div><b id="at"></b></div>
+<input id="cursor" type="range" min="0" max="10" value="0" aria-label="Trace tick">
+<div id="notice"></div><div id="signals"></div>
+</section>
+<nav><button id="json">Trace JSON</button><button id="csv">Signals CSV</button><button id="print">Print / PDF</button><button id="video">Record WebM</button></nav>
+</div>
+<section id="diag"><h2>Register monitor</h2><small>Offset / signal / value</small><div id="registers"></div><hr><h2>Command log</h2><div id="events"></div>
+<hr><h2>Batch metrics</h2><button id="batch">Run 20 presets</button><p id="metrics"></p>
+<details><summary>Fleet queue exercise</summary><p id="fleet"></p></details></section></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), fields=['tick','ticket','dock','ready','ack','sensor','receipt','online','trip','cancel','retry'];
+let cases,trace,rows,timer,passes=0,total=0,current,terminal,recording=false;
+function preset(){
+ const c=cases[$('scenario').value];$('expect').value=c.expect;$('seed').value=c.seed;
+ $('ack').value=({late_ack:9,delayed_ack:4})[c.fault]||1;$('move').value=2;$('drops').value='';
+}
+function config(){
+ const c={...cases[$('scenario').value],seed:+$('seed').value,expect:$('expect').value,
+ ack_tick:+$('ack').value,move_ticks:+$('move').value};
+ if($('drops').value.trim())c.drops=$('drops').value.split(',').map(x=>x.trim()?Number(x):null);
+ return {case:c,bug:$('bug').value,mode:$('tcp').checked?'loopback':'memory'};
+}
+async function query(body){
+ const res=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const value=await res.json();if(!res.ok)throw Error(value.error);return value;
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function show(i){
+ const r=rows[i];$('cursor').value=i;$('at').textContent=r.ms+' ms';
+ $('robot').setAttribute('transform','translate('+(r.online&&!r.dock?165:0)+' 0)');
+ $('load').setAttribute('transform','translate('+(r.moves?379:230)+' 0)');
+ $('sensor').setAttribute('fill',r.sensor?'#73f8b3':'#f18e6c');
+ $('state').textContent=r.moves?'LOAD MOVED':r.trip?'TRIP':'LOAD AT STATION';
+ $('owner').textContent=r.owner?'LOCK / '+r.owner:'UNRESERVED';
+ $('link').textContent=r.online?'● LINK AVAILABLE':'× INPUTS MASKED';
+ $('registers').innerHTML=fields.map((k,n)=>'<div><code>'+String(n).padStart(2,'0')+'  '+k+'</code><b>'+(n?r[k]:i)+'</b></div>').join('');
+ $('signals').innerHTML=['tick','online','ack','sensor','receipt','moves','owner'].map(k=>'<code>'+k+'</code>'+rows.map((v,j)=>{
+ const num=k==='tick'?j:v[k];return '<span class="'+(i===j?'active ':'')+((k==='receipt'&&v.sensor&&!num)||(k==='online'&&!num)?'alarm':num&&k!=='tick'?'high':'')+'">'+num+'</span>'}).join('')).join('');
+ $('events').innerHTML=rows.filter(v=>v.command!=='WAIT').map(v=>'<div><code>'+v.ms+' ms</code><b>'+(v.ms===r.ms?'▶ ':'')+v.command+'</b></div>').join('');
+}
+function review(rec){
+ $('recovery').textContent=rec.status+' · '+rec.reason;
+ for(const id of ['retry','confirm'])$(id).disabled=!['Held','Blocked'].includes(rec.status);
+}
+async function run(auto=false){
+ stop();$('run').disabled=true;$('error').textContent='';
+ try{
+ const body=config(),value=await query(body);current=body;trace=value;
+ const item=trace.results[0];rows=item.rows;terminal=rows.find(r=>['CANCEL','RECOVER','DELIVER'].includes(r.command));
+ const fail=item.failures.length;total++;if(!fail)passes++;
+ $('title').textContent=item.case.name;$('stamp').textContent=trace.mode+' / '+trace.bug;
+ $('verdict').textContent=fail?'FAIL':'PASS';$('verdict').style.color=fail?'#b73c18':'#007664';
+ $('outcome').textContent=terminal?.command||'Unfinished';$('time').textContent=terminal?terminal.ms+' ms':'—';
+ $('rate').textContent=passes+' / '+total;$('notice').className=fail?'bad':'';
+ $('notice').textContent=item.failures[0]||'Policy met · '+item.case.expect+' expected. Highlighted column follows playback.';
+ review(trace.recovery);show(terminal?terminal.ms/100:10);if(auto)play();
+ }finally{$('run').disabled=false}
+}
+function play(){stop();show(0);timer=setInterval(()=>{let n=+$('cursor').value;if(n>=10)return stop();show(n+1)},+$('speed').value);$('play').textContent='Pause'}
+function save(name,data,type='application/json'){
+ const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([data],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function guard(fn){return async()=>{try{await fn()}catch(e){$('error').textContent=e.message}}}
+$('run').onclick=guard(()=>run(true));$('scenario').onchange=preset;
+$('play').onclick=()=>timer?stop():play();$('reset').onclick=()=>{stop();show(0)};
+$('step').onclick=()=>{stop();show(Math.min(10,+$('cursor').value+1))};
+$('cursor').oninput=()=>{stop();show(+$('cursor').value)};
+$('save').onclick=guard(async()=>{const body=config();await query(body);save('scenario.json',JSON.stringify([body.case],null,2))});
+$('json').onclick=()=>save('trace.json',JSON.stringify(trace,null,2));
+$('csv').onclick=()=>{const keys=Object.keys(rows[0]);save('signals.csv',[keys.join(','),...rows.map(r=>keys.map(k=>r[k]).join(','))].join('\n'),'text/csv')};
+$('print').onclick=()=>window.print();
+for(const decision of ['confirm','retry'])$(decision).onclick=guard(async()=>{
+ const prior=trace,value=await query({...current,decision});if(prior!==trace)return;trace.recovery=value.recovery;review(trace.recovery);
+});
+$('batch').onclick=guard(async()=>{
+ const body=config(),out=[];$('batch').disabled=true;
+ try{for(const c of cases){out.push((await query({...body,case:c})).results[0]);$('metrics').textContent=out.length+' / 20'}
+ const times=out.map(x=>x.rows.find(r=>['RECOVER','DELIVER','CANCEL'].includes(r.command))?.ms).filter(Number.isFinite);
+ $('metrics').textContent=body.bug+' · '+out.filter(x=>x.failures.length).length+' failures · '+out.filter(x=>x.rows.some(r=>r.command==='RECOVER')).length+' recoveries · mean decision '+(times.reduce((a,b)=>a+b,0)/times.length).toFixed(0)+' ms';
+ }finally{$('batch').disabled=false}
+});
+async function init(){
+ const data=await (await fetch('/cases')).json();cases=data.cases;
+ cases.forEach((c,i)=>$('scenario').add(new Option(c.fault.replaceAll('_',' '),i)));
+ $('fleet').textContent=data.fleet.map(([ms,b,r])=>'R'+r+' → bay '+b+' at '+ms+' ms').join(' · ');
+ const params=new URLSearchParams(location.search);
+ $('scenario').value=Math.max(0,cases.findIndex(c=>c.fault===(params.get('case')||'lost_receipt')));
+ if(params.has('bug'))$('bug').value=params.get('bug');preset();await run();
+ document.body.dataset.ready='yes'
+}
+async function movie(){
+ if(!window.MediaRecorder)throw Error('Use Chrome or Edge for recording.');
+ stop();const snapshot=rows,canvas=document.createElement('canvas');
+ canvas.width=1320;canvas.height=720;
+ const ctx=canvas.getContext('2d'),stream=canvas.captureStream(15);
+ const recorder=new MediaRecorder(stream,{mimeType:'video/webm'}),chunks=[];
+ recorder.ondataavailable=e=>chunks.push(e.data);
+ const finished=new Promise(resolve=>recorder.onstop=()=>resolve(new Blob(chunks,{type:'video/webm'})));
+ $('video').disabled=true;$('video').textContent='Recording…';
+ try{
+ for(let i=0;i<11;i++){
+  if(rows!==snapshot)throw Error('Run changed. Please record again.');
+  show(i);
+  const image=new Image(),svg=$('map').cloneNode(true);
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width',1320);svg.setAttribute('height',530);
+  for(const n of svg.querySelectorAll('text'))n.setAttribute('style','font:12px monospace;fill:#bed7e4');
+  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  await image.decode();
+  if(!i)recorder.start();
+  ctx.fillStyle='#102b3c';ctx.fillRect(0,0,1320,720);ctx.drawImage(image,0,78);
+  ctx.fillStyle='#8ef4ce';ctx.font='bold 32px sans-serif';ctx.fillText('AMR    /    '+$('title').textContent,45,53);
+  const r=rows[i];ctx.font='26px monospace';ctx.fillStyle='#fff';
+  ctx.fillText(r.ms+' ms    '+r.command+'    Sensor '+r.sensor+'    Receipt '+r.receipt+'    Ticket '+r.ticket,45,644);
+  ctx.font='22px sans-serif';ctx.fillStyle='#f9cc88';
+  ctx.fillText(i===10?$('notice').textContent:'Synthetic transfer     /     '+trace.bug,45,692);
+  await new Promise(resolve=>setTimeout(resolve,i===10?1400:550));
+ }
+ recorder.stop();const video=await finished;save('transfer.webm',video,'video/webm');
+ }finally{stream.getTracks().forEach(t=>t.stop());$('video').disabled=false;$('video').textContent='Record WebM'}
+}
+$('video').onclick=guard(movie);
+guard(init)();
+</script></html>

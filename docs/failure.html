@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>AMR transfer verification</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#152942;font:16px/1.55 system-ui}
+main{max-width:1120px;padding:36px 22px;margin:auto}header{background:#10263d;color:white;padding:30px;border-radius:12px}
+h1{font-size:32px;line-height:1.2;margin:10px 0}small{letter-spacing:2px;color:#88decf;font-weight:700}
+details{margin:10px 0;background:white;border:1px solid #dce3ed;border-radius:9px;padding:14px;overflow:auto}
+summary{cursor:pointer}strong{display:inline-block;min-width:64px;color:#08715f}.bad{color:#b12b26}
+table{font-size:14px;border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:6px 9px;border-bottom:1px solid #dae4ed}
+th{background:#eaf0f6}td:last-child{text-align:left;font-weight:bold}tr:hover{background:#edf5ff}
+code{font-size:13px;color:#465d73}header p{margin-bottom:0}b{color:#1e588c}
+.lane{display:grid;grid-template-columns:120px repeat(11,minmax(33px,1fr));gap:3px;min-width:580px;
+font:13px/26px system-ui;margin:3px 0}.lane span{text-align:center;border-radius:3px;background:#eef2f7}
+.lane .on{background:#bdece3;color:#073e39}.lane .warn{background:#ffddba;color:#7a3210}
+.lane span:nth-child(10){border-left:3px solid #bb432d}
+</style><main>
+    <header><small>AMR INTEGRATION TESTBENCH / SYNTHETIC RUN</small>
+    <h1>0 passed · 1 failed</h1>
+    <p>Transport: loopback &nbsp; / &nbsp; Injected controller defect: blind_success</p></header>
+    <p>Pass means the controller followed the scenario policy. Recovery can be the correct result.
+    Expand a case to inspect each 100 ms sample. Times are simulated.</p>
+<details open><summary><strong class="bad">FAIL</strong>Sensor high but no receipt · <b>DELIVER at 300 ms</b></summary>
+<code>lost_receipt / expected RECOVER / seed 42</code>
+<p class="bad">300 ms: delivery lacks matching evidence</p>
+<p class="bad">Expected RECOVER, observed DELIVER</p>
+<p>0 ms REQUEST → 100 ms START → 300 ms DELIVER</p>
+<div class="lane">Time (ms)<span class="">0</span><span class="">100</span><span class="">200</span><span class="">300</span><span class="">400</span><span class="">500</span><span class="">600</span><span class="">700</span><span class="">800</span><span class="">900</span><span class="">1000</span></div><div class="lane">Link available<span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span></div><div class="lane">Reservation<span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span></div><div class="lane">Station ACK<span class="">0</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span></div><div class="lane">Load moved<span class="">0</span><span class="">0</span><span class="">0</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span></div><div class="lane">Sensor high<span class="">0</span><span class="">0</span><span class="">0</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span><span class="on">1</span></div><div class="lane">Receipt<span class="">0</span><span class="">0</span><span class="">0</span><span class="warn">0</span><span class="warn">0</span><span class="warn">0</span><span class="warn">0</span><span class="warn">0</span><span class="warn">0</span><span class="warn">0</span><span class="warn">0</span></div><div class="lane">Fault signal<span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span></div>
+<p>Red line = deadline. Orange = missing link, trip or inconsistent evidence. Load moved is simulator ground truth. Reservation is sampled after each command.</p>
+<table><tr><th>ms</th><th>ticket</th><th>dock</th><th>ready</th><th>ack</th><th>sensor</th><th>receipt</th><th>online</th><th>trip</th><th>cancel</th><th>retry</th><th>before</th><th>owner</th><th>rival</th><th>moves</th><th>command</th></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>REQUEST</td></tr>
+<tr><td>100</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>START</td></tr>
+<tr><td>200</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>WAIT</td></tr>
+<tr><td>300</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>DELIVER</td></tr>
+<tr><td>400</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>WAIT</td></tr>
+<tr><td>500</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>WAIT</td></tr>
+<tr><td>600</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>WAIT</td></tr>
+<tr><td>700</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>WAIT</td></tr>
+<tr><td>800</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>WAIT</td></tr>
+<tr><td>900</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>WAIT</td></tr>
+<tr><td>1000</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>WAIT</td></tr>
+</table></details>
+</main></html>

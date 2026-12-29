@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!amrtest/
+!scenarios/
+!examples/
+!tests/
+**/__pycache__
